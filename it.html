@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NDC IT Campus</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+
+ /* Base Styles */
+        :root {
+            --primary: #004d40;
+            --secondary: #ffca28;
+            --bg-color: #f4f7f6;
+            --text-dark: #333;
+            --text-light: #fff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Header & Navigation */
+        header {
+            background-color: var(--primary);
+            color: var(--text-light);
+            padding: 1rem 5%;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo i {
+            color: var(--secondary);
+        }
+
+        /* Dynamic Navigation Buttons */
+        nav {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto; /* Allows scrolling on very small screens */
+            padding-bottom: 5px;
+        }
+
+        nav::-webkit-scrollbar {
+            height: 4px;
+        }
+        nav::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+        }
+
+        .nav-btn {
+            background: transparent;
+            color: rgba(255, 255, 255, 0.7);
+            border: 2px solid transparent;
+            padding: 8px 16px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .nav-btn:hover {
+            color: var(--text-light);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-btn.active {
+            color: var(--primary);
+            background-color: var(--secondary);
+            border-color: var(--secondary);
+        }
+
+        /* Main Content Area */
+        main {
+            flex: 1;
+            padding: 3rem 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Sections - Hidden by default, shown when active */
+        .content-section {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .modal.show {
+            display: block;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 25px;
+            margin: 10% auto;
+            width: 90%;
+            max-width: 500px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease-in-out;
+        }
+
+        .modal-content h3 {
+            color: var(--primary);
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .close-btn {
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            color: #999;
+            cursor: pointer;
+            transition: color 0.2s ease;
+            line-height: 1;
+        }
+
+        .close-btn:hover {
+            color: var(--primary);
+        }
+
+        /* File List Styles */
+        #resourceList {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        #resourceList li {
+            margin: 12px 0;
+            padding: 10px;
+            background: #f9f9f9;
+            border-left: 4px solid var(--primary);
+            border-radius: 4px;
+            transition: background 0.2s ease;
+        }
+
+        #resourceList li:hover {
+            background: #f0f0f0;
+        }
+
+        #resourceList a {
+            text-decoration: none;
+            color: var(--primary);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #resourceList a:hover {
+            color: var(--secondary);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Content Styling */
+        .page-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .page-header p {
+            font-size: 1.1rem;
+            color: #666;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background: #fff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            border-top: 4px solid var(--primary);
+        }
+
+        .card i {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .card h3 {
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        ul.skills-list {
+            list-style-type: none;
+            margin-top: 15px;
+        }
+
+        ul.skills-list li {
+            margin-bottom: 8px;
+            position: relative;
+            padding-left: 25px;
+        }
+
+        ul.skills-list li::before {
+            content: '\f00c';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            left: 0;
+            color: var(--secondary);
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--text-dark);
+            color: var(--text-light);
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: auto;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 600px) {
+            .header-top {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .page-header h1 {
+                font-size: 2rem;
+            }
+        }
+
+        .download-btn {
+    margin-top: 20px;
+    padding: 12px 18px;
+    background: var(--secondary);
+    border: none;
+    cursor: pointer;
+    border-radius: 5px;
+    font-weight: bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>NDC IT Campus</h2>
+
+    <nav>
+        
+        <button class="nav-btn active" data-target="tivet-ict">TEVET ICT</button>
+        <button class="nav-btn" data-target="abma-cis">ABMA CIS</button>
+        <button class="nav-btn" data-target="abma-ce">ABMA CE</button>
+        <a href="index.html"><button class="nav-btn">HOME</button></a>
+    </nav>
+    
+</header>
+
+<main>
+
+<section id="tivet-ict" class="content-section active">
+        <div class="page-header">
+                <h1>TEVET Information & Communication Technology</h1>
+                <p>Practical, hands-on skills tailored for immediate industry employment.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card">
+                    <i class="fa-solid fa-desktop"></i>
+                    <h3>Course Overview</h3>
+                    <p>The TEVET ICT program at Ntcheu Development Center focuses on the foundational and intermediate skills required to operate, maintain, and troubleshoot modern IT environments.</p>
+                </div>
+                <div class="card">
+                    <i class="fa-solid fa-list-check"></i>
+                    <h3>Core Competencies</h3>
+                    <ul class="skills-list">
+                        <li>Computer Hardware Maintenance</li>
+                        <li>Basic Software Troubleshooting</li>
+                        <li>Office Productivity Applications</li>
+                        <li>Local Area Network (LAN) Setup</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <i class="fa-solid fa-briefcase"></i>
+                    <h3>Career Prospects</h3>
+                    <p>Graduates are fully prepared for entry-level roles such as IT Support Assistant, Helpdesk Technician, and Data Entry Clerk within local businesses and organizations.</p>
+                </div>
+            </div>
+    <button class="download-btn" onclick="openResources('tivet-ict')">
+        <i class="fa fa-download"></i> Download Resources
+    </button>
+</section>
+
+<section id="abma-cis" class="content-section">
+            <div class="page-header">
+                <h1>ABMA Computer and Information Systems (CIS)</h1>
+                <p>Bridging the gap between software development and business solutions.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card">
+                    <i class="fa-solid fa-code"></i>
+                    <h3>Course Overview</h3>
+                    <p>This internationally recognized ABMA program focuses on software development, systems analysis, and understanding how information systems drive business success.</p>
+                </div>
+                <div class="card">
+                    <i class="fa-solid fa-database"></i>
+                    <h3>Core Competencies</h3>
+                    <ul class="skills-list">
+                        <li>Systems Analysis and Design</li>
+                        <li>Software Development / Programming</li>
+                        <li>Database Management Systems</li>
+                        <li>Information Systems Strategy</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <h3>Career Prospects</h3>
+                    <p>Perfect for aspiring Systems Analysts, Software Developers, Database Administrators, and IT Project Managers. Earn UK-standard qualifications right here in Ntcheu.</p>
+                </div>
+            </div>
+    <button class="download-btn" onclick="openResources('abma-cis')">
+        <i class="fa fa-download"></i> Download Resources
+    </button>
+</section>
+
+<section id="abma-ce" class="content-section">
+            <div class="page-header">
+                <h1>ABMA Computer Engineering</h1>
+                <p>Mastering the hardware, networks, and physical architecture of computing.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card">
+                    <i class="fa-solid fa-network-wired"></i>
+                    <h3>Course Overview</h3>
+                    <p>Dive deep into the physical components of technology. This ABMA program covers electronics, microprocessor design, and advanced network infrastructure.</p>
+                </div>
+                <div class="card">
+                    <i class="fa-solid fa-server"></i>
+                    <h3>Core Competencies</h3>
+                    <ul class="skills-list">
+                        <li>Advanced Network Infrastructure</li>
+                        <li>Microprocessor Architecture</li>
+                        <li>IT Security and Cryptography</li>
+                        <li>Hardware Design and Diagnostics</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <i class="fa-solid fa-satellite-dish"></i>
+                    <h3>Career Prospects</h3>
+                    <p>Step into high-demand roles like Network Engineer, Hardware Architect, Systems Administrator, or IT Security Consultant.</p>
+                </div>
+            </div>
+    <button class="download-btn" onclick="openResources('abma-ce')">
+        <i class="fa fa-download"></i> Download Resources
+    </button>
+</section>
+
+</main>
+
+<!-- MODAL -->
+<div id="resourceModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeResources()">×</span>
+        <h3>Study Resources</h3>
+        <ul id="resourceList"></ul>
+    </div>
+</div>
+
+<script>
+// ICON BASED ON FILE TYPE
+function getIcon(name) {
+    name = name.toLowerCase();
+    if (name.endsWith('.pdf')) return '📕';
+    if (name.endsWith('.exe')) return '⚙️';
+    if (name.match(/\.(jpg|png|jpeg|gif)/)) return '🖼️';
+    if (name.endsWith('.zip')) return '🗜️';
+    return '📄';
+}
+
+// OPEN MODAL + FETCH FILES
+function openResources(folder) {
+    const modal = document.getElementById('resourceModal');
+    const list = document.getElementById('resourceList');
+
+    list.innerHTML = "<li style='text-align: center; color: #666;'>Loading...</li>";
+    modal.classList.add('show');
+
+    fetch(`list_files.php?folder=${folder}`)
+        .then(res => res.text())
+        .then(data => {
+            try {
+                const files = JSON.parse(data);
+
+                list.innerHTML = "";
+
+                if (!files.length) {
+                    list.innerHTML = "<li style='text-align: center; color: #999;'>No resources available</li>";
+                    return;
+                }
+
+                files.forEach(file => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `
+                        <a href="${file.path}" download>
+                            <span>${getIcon(file.name)}</span>
+                            <span>${file.name}</span>
+                        </a>
+                    `;
+                    list.appendChild(li);
+                });
+
+            } catch (err) {
+                list.innerHTML = "<li style='color: #d32f2f; text-align: center;'>Server error (invalid response)</li>";
+                console.error("Bad response:", data);
+            }
+        })
+        .catch(err => {
+            list.innerHTML = "<li style='color: #d32f2f; text-align: center;'>Failed to load files</li>";
+            console.error(err);
+        });
+}
+
+// CLOSE MODAL
+function closeResources() {
+    document.getElementById('resourceModal').classList.remove('show');
+}
+
+// Close modal when clicking outside
+document.addEventListener('click', function(event) {
+    const modal = document.getElementById('resourceModal');
+    if (event.target === modal) {
+        modal.classList.remove('show');
+    }
+});
+
+
+ document.addEventListener('DOMContentLoaded', () => {
+            const navButtons = document.querySelectorAll('.nav-btn');
+            const sections = document.querySelectorAll('.content-section');
+
+            navButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    // 1. Remove 'active' class from all buttons
+                    navButtons.forEach(btn => btn.classList.remove('active'));
+                    // 2. Remove 'active' class from all sections
+                    sections.forEach(sec => sec.classList.remove('active'));
+
+                    // 3. Add 'active' class to the clicked button
+                    button.classList.add('active');
+                    
+                    // 4. Find the target section using the data-target attribute and show it
+                    const targetId = button.getAttribute('data-target');
+                    document.getElementById(targetId).classList.add('active');
+                });
+            });
+        });
+</script>
+
+</body>
+</html>
